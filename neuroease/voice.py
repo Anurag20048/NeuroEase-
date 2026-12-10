@@ -127,6 +127,7 @@ class VoiceWorker:
         recognizer.SetWords(True)
         with sounddevice.RawInputStream(samplerate=sample_rate, dtype="int16", channels=1,
                                         blocksize=3200, device=self.device) as stream:
+            self.output.put_nowait("Microphone ready. Say Hey Jarvis.")
             while not self.stop_requested.is_set():
                 audio, overflow = stream.read(3200)
                 at = time.monotonic()

@@ -28,6 +28,8 @@ class VoicePanel:
         ttk.Entry(frame, width=4, textvariable=self.device).pack(side="left", padx=4)
         ttk.Button(frame, text="Start voice", command=self.start).pack(side="left")
         ttk.Button(frame, text="Stop voice", command=self.stop).pack(side="left", padx=4)
+        ttk.Button(frame, text="Test speaker", command=lambda: self.speak(
+            "NeuroEase speaker test.", force=True)).pack(side="left")
         ttk.Checkbutton(parent, text="Speak voice status", variable=self.use_feedback).pack(anchor="w")
         ttk.Label(parent, textvariable=self.status, wraplength=440).pack(anchor="w")
 
@@ -57,10 +59,11 @@ class VoicePanel:
         self.router.reset()
         self.voice_paused = False
 
-    def speak(self, key):
-        if self.use_feedback.get():
+    def speak(self, key, force=False):
+        if force or self.use_feedback.get():
             try:
                 self.feedback.speak(key)
+                self.feedback_was_playing = True
             except OSError:
                 self.status.set(self.status.get() + " Spoken feedback is unavailable.")
 
@@ -70,6 +73,8 @@ class VoicePanel:
         elif self.feedback_was_playing:
             self.feedback_was_playing = False
             self.feedback_ended_at = time.monotonic()
+            if self.feedback.process.returncode:
+                self.status.set("Spoken feedback failed. Check your Windows audio output.")
         if not self.worker:
             return
         try:
@@ -77,8 +82,11 @@ class VoicePanel:
         except Empty:
             return
         if isinstance(utterance, str):
-            self.reset()
             self.status.set(utterance)
+            if utterance.startswith("Microphone ready"):
+                self.speak("Microphone ready. Enable controls to use voice commands.")
+            else:
+                self.reset()
             return
         if self.worker.stop_requested.is_set() or not 0 <= time.monotonic() - utterance.at <= .5:
             return

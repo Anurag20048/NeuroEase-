@@ -147,6 +147,9 @@ class VisionPanel:
                         f"Iris {'detected' if frame.gaze else 'unavailable'} | "
                         f"Hand {'detected' if frame.hand else 'unavailable'}"
                         + (" | Low light" if frame.luminance < 32 else ""))
+        if self.mode.get() == "Hand":
+            hint = "Point with your index finger." if self.desktop.gate.armed else "Click Enable controls."
+            self.status.set(f"{self.status.get()} | {hint}")
         if self.calibration:
             self.calibration_frame(frame)
         elif self.control and self.mode.get() in ("Eye", "Hand", "Combined") and self.desktop.gate.armed:

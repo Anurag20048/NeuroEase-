@@ -31,7 +31,8 @@ class WindowsPointer:
         return all(self.user32.GetAsyncKeyState(key) & 0x8000 for key in (0x11, 0x12, 0x1B))
 
     def move(self, x, y):
-        self.user32.SetCursorPos(round(x), round(y))
+        if not self.user32.SetCursorPos(round(x), round(y)):
+            raise OSError("Windows rejected cursor movement.")
 
     def click(self, right=False):
         down, up = (8, 16) if right else (2, 4)
@@ -114,6 +115,7 @@ class SpokenFeedback:
             self.process.terminate()
 
     def speak(self, status):
+        from base64 import b64encode
         import os
         from pathlib import Path
         import subprocess
@@ -121,19 +123,19 @@ class SpokenFeedback:
         self.stop()
         shell = Path(os.environ["SystemRoot"]) / "System32" / "WindowsPowerShell" / "v1.0" / "powershell.exe"
         phrase = self.PHRASES.get(status, status)
+        encoded = b64encode(phrase.encode("utf-8")).decode("ascii")
         command = (
             "$ErrorActionPreference='Stop'; Add-Type -AssemblyName System.Speech; "
             "$speaker=New-Object System.Speech.Synthesis.SpeechSynthesizer; "
-            "try { $speaker.Speak([Console]::ReadLine()) } finally { $speaker.Dispose() }"
+            f"$text = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('{encoded}')); "
+            "try { $speaker.Speak($text) } finally { $speaker.Dispose() }"
         )
         self.process = subprocess.Popen(
             [str(shell), "-NoLogo", "-NoProfile", "-NonInteractive", "-Command", command],
-            stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
             creationflags=subprocess.CREATE_NO_WINDOW,
         )
 
-        with self.process.stdin as stream:
-            stream.write((phrase.replace("\n", " ") + "\n").encode("ascii", errors="replace"))
 
 
 def battery_status():

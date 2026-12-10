@@ -143,7 +143,7 @@ class VisionControl:
             if not self.dwell_fired and frame.at - self.since >= dwell_ms / 1000 * self.tuning.dwell_scale:
                 self.dwell_fired = self.pointer.click() is not False
             return
-        if len(frame.hand) != 21 or (frame.handedness_score or 0) < .65:
+        if len(frame.hand) != 21:
             if mode == "Combined":
                 self.pointer.set_drag(False)
                 self.pose = None
@@ -158,6 +158,12 @@ class VisionControl:
         if pose != self.pose:
             self.pose, self.pose_since, self.pose_fired = pose, frame.at, False
             self.scroll_origin = frame.hand[8][1]
+        if (frame.handedness_score or 0) < .65:
+            self.pointer.set_drag(False)
+            self.pose = None
+            if pose == "move" and mode == "Hand":
+                self.move(*target, display)
+            return
         if pose == "move" and mode == "Hand":
             self.move(*target, display)
         elif pose == "scroll":
