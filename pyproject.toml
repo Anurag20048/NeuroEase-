@@ -1,0 +1,16 @@
+[project]
+name = "neuroease"
+version = "1.0.0.dev0"
+description = "Offline multimodal desktop accessibility controls"
+requires-python = ">=3.11"
+dynamic = ["dependencies"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["neuroease"]
+
+[tool.setuptools.dynamic]
+dependencies = {file = ["requirements.txt"]}

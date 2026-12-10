@@ -1,0 +1,7 @@
+# Third-party notices and review status
+
+PyInstaller documents an exception allowing commercial application bundles, subject to dependency terms. NSIS lists zlib/libpng licensing for most of the project and separate licenses for its compression modules. Only source build scripts are provided here. [PyInstaller license](https://www.pyinstaller.org/en/stable/license.html) · [NSIS license](https://nsis.sourceforge.io/License)
+
+OpenCV 4.11 uses Apache 2.0 at the upstream project level. The Python wheel includes dependencies with their own notices. The source requirements also reference MediaPipe, NumPy, Pillow, sounddevice, and Vosk. A complete notice inventory must cover their Windows wheels, included native binaries, transitive packages, Python, and Tcl/Tk before commercial distribution. [OpenCV license](https://opencv.org/license/) · [MediaPipe source license](https://github.com/google-ai-edge/mediapipe/blob/master/LICENSE)
+
+The Vosk catalog lists the exact English small 0.15 model under Apache 2.0. The MediaPipe Tasks bundles are downloaded from Google for development and checked against pinned hashes. Redistribution terms for the exact face and hand binary bundles and their internal files require review before public distribution. The source ZIP includes neither models nor the upstream test media. [Vosk models](https://alphacephei.com/vosk/models) · [Face Landmarker](https://developers.google.com/edge/mediapipe/solutions/vision/face_landmarker) · [Hand Landmarker](https://developers.google.com/edge/mediapipe/solutions/vision/hand_landmarker)
