@@ -99,9 +99,11 @@ class VoicePanel:
                                   utterance.at - self.feedback_ended_at < 1):
             return
         if action == "emergency stop":
-            desktop.stop()
+            desktop.emergency_stop()
             self.status.set("Emergency stop. Re-enable controls in the app.")
             self.speak("stopped")
+        elif action in ("hand mode", "voice mode"):
+            self.switch_mode(action)
         elif action == "pause controls" and desktop.gate.armed:
             desktop.stop()
             self.voice_paused = True
@@ -124,6 +126,22 @@ class VoicePanel:
             except OSError:
                 desktop.stop()
                 self.respond("Windows could not complete that action. Controls are paused.")
+
+    def switch_mode(self, action):
+        desktop = self.desktop
+        if desktop.emergency_latched:
+            self.respond("Emergency stop is active. Click Enable controls to unlock.")
+            return
+
+        desktop.stop()
+        hand_mode = action == "hand mode"
+        desktop.vision.mode.set("Hand" if hand_mode else "Preview")
+        if hand_mode:
+            desktop.vision.start()
+        desktop.arm()
+        if desktop.gate.armed:
+            self.respond("Hand mode enabled. Point when the camera sees your hand."
+                         if hand_mode else "Voice controls enabled.")
 
     def respond(self, message):
         self.status.set(message)

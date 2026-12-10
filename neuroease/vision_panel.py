@@ -120,7 +120,7 @@ class VisionPanel:
     def poll(self):
         self.poll_id = self.root.after(25, self.poll)
         if self.pointer and self.pointer.emergency_pressed():
-            self.desktop.stop()
+            self.desktop.emergency_stop()
         self.desktop.voice.poll()
         try:
             self.audio_status.set(self.devices.get_nowait())

@@ -51,3 +51,7 @@ Start voice, then enable controls. Spoken feedback starts enabled and can be tog
 Examples: **Hey Jarvis, open Notepad**, **open Downloads**, **open Documents**, **open Settings**, **open browser**, **check battery**, **what time is it**, **what is today's date**, and **start study mode**. Study mode requests Notepad and the Documents folder. Recognition and speech synthesis run locally. Opening the browser requests Google and therefore requires connectivity to load the page.
 
 Windows speech and actions require a live Windows test. The 29-test local suite passed 27 tests and skipped two optional native model fixture tests.
+
+### Start without clicking the controls
+
+Run `scripts\run_dev.bat --hands-free` to start the microphone immediately. The app starts with desktop actions paused. After **Microphone ready**, say **Hey Jarvis, start hand control** to open the camera and enable the hand pointer, or **Hey Jarvis, start controls** for voice only. Say **Hey Jarvis, switch to voice mode** to disable visual cursor control. **Pause controls** pauses actions. **Emergency stop** requires manually selecting **Enable controls** to unlock.

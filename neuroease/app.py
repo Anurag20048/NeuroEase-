@@ -30,6 +30,7 @@ class Desktop:
     def __init__(self, root: tk.Tk, settings_path: Path, startup_message: str):
         self.root = root
         self.settings_path = settings_path
+        self.emergency_latched = False
         self.gate = ControlGate(launch_windows)
         self.decisions = DecisionManager(self.gate)
         self.pending = None
@@ -81,8 +82,14 @@ class Desktop:
         if self.vision.mode.get() in ("Eye", "Combined") and self.vision.mapping is None:
             self.status.set("Calibrate your gaze before enabling eye controls.")
             return
+        self.emergency_latched = False
         self.gate.arm()
         self.status.set("Controls enabled. Hover over a command or activate its button.")
+
+    def emergency_stop(self):
+        self.emergency_latched = True
+        self.stop()
+        self.status.set("Emergency stop. Click Enable controls to unlock.")
 
     def stop(self, event=None):
         self.gate.stop()
@@ -149,6 +156,12 @@ class Desktop:
 
 
 def main():
+    from argparse import ArgumentParser
+
+    parser = ArgumentParser(description="NeuroEase desktop controls")
+    parser.add_argument("--hands-free", action="store_true",
+                        help="Start the microphone on launch with desktop actions paused.")
+    options = parser.parse_args()
     directory = data_directory()
     startup_message = ""
     try:
@@ -174,4 +187,6 @@ def main():
         desktop.status.set("Controls paused after an error. See the local log.")
 
     root.report_callback_exception = stop_on_callback_error
+    if options.hands_free:
+        root.after_idle(desktop.voice.start)
     root.mainloop()
