@@ -16,7 +16,7 @@ class VisionConfig:
     width: int = 640
     height: int = 480
     fps: int = 24
-    detection_threshold: float = 0.65
+    detection_threshold: float = 0.55
 
     @property
     def models(self):
@@ -143,7 +143,20 @@ class VisionWorker:
                                     for p in hand_result.hand_landmarks[0]) if hand_result.hand_landmarks else ()
                 score = (hand_result.handedness[0][0].score if hand_result.handedness
                          and hand_result.handedness[0] else None)
-                preview = Image.fromarray(cv2.resize(rgb, (320, 240)))
+                overlay = rgb.copy()
+                if hand_result.hand_landmarks:
+                    hpoints = hand_result.hand_landmarks[0]
+                    for chain in ((0,1,2,3,4),(0,5,6,7,8),(5,9,10,11,12),(9,13,14,15,16),(13,17,18,19,20),(17,0)):
+                        for a,b in zip(chain,chain[1:]):
+                            cv2.line(overlay,(int(hpoints[a].x*width),int(hpoints[a].y*height)),
+                                     (int(hpoints[b].x*width),int(hpoints[b].y*height)),(70,230,150),2)
+                    for i,p in enumerate(hpoints):
+                        cv2.circle(overlay,(int(p.x*width),int(p.y*height)),5 if i in (4,8,12) else 3,(255,205,75),-1)
+                if face_result.face_landmarks:
+                    for i in (33,133,159,145,362,263,386,374,468,473):
+                        pt=face_result.face_landmarks[0][i]
+                        cv2.circle(overlay,(int(pt.x*width),int(pt.y*height)),3,(80,190,255),-1)
+                preview = Image.fromarray(cv2.resize(overlay, (320, 240)))
                 brightness = float(cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY).mean())
                 ended = time.monotonic()
                 self.publish(Frame(at, preview, gaze, hand_points, width / height, score, brightness,
