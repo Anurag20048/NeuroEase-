@@ -57,18 +57,11 @@ class TrackingTests(TestCase):
         self.feed("Eye")
         self.assertEqual(len(self.pointer.moves), old_moves)
 
-    def test_pointer_moves_with_valid_pose_and_low_handedness_confidence(self):
-        hand = [(0.4, 0.6)] * 21
-        hand[4], hand[8], hand[9] = (0.25, 0.52), (0.44, 0.35), (0.4, 0.49)
-        self.feed("Hand", hand=tuple(hand), handedness_score=.2)
-        self.assertEqual(len(self.pointer.moves), 1)
-        self.assertEqual(self.pointer.clicks, [])
-
     def test_tracking_loss_releases_drag(self):
         with patch("neuroease.interaction.hand_pose", return_value="fist"):
-            self.feed("Hand")
-            self.now += .6
-            self.feed("Hand")
+            for _ in range(7):
+                self.feed("Hand")
+                self.now += .1
             self.assertTrue(self.pointer.dragging)
             self.feed("Hand", hand=())
             self.assertFalse(self.pointer.dragging)

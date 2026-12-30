@@ -21,7 +21,10 @@ def main():
     checksums = []
     for path in (installer, portable):
         with path.open("rb") as data:
-            checksums.append(f"{hashlib.file_digest(data, 'sha256').hexdigest()}  {path.name}")
+            digest=hashlib.sha256()
+            for block in iter(lambda:data.read(1024*1024),b""):
+                digest.update(block)
+            checksums.append(f"{digest.hexdigest()}  {path.name}")
     (release / "SHA256SUMS.txt").write_text("\n".join(checksums) + "\n", encoding="utf-8")
 
 

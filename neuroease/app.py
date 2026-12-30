@@ -30,7 +30,6 @@ class Desktop:
     def __init__(self, root: tk.Tk, settings_path: Path, startup_message: str):
         self.root = root
         self.settings_path = settings_path
-        self.emergency_latched = False
         self.gate = ControlGate(launch_windows)
         self.decisions = DecisionManager(self.gate)
         self.pending = None
@@ -44,18 +43,19 @@ class Desktop:
             self.dwell.set(str(Settings().dwell_ms))
             self.status.set("Controls paused. Settings could not be read. Using defaults.")
         root.title("NeuroEase")
-        root.minsize(530, 680)
+        root.minsize(535, 560)
+        root.geometry("600x740")
         root.bind_all("<Escape>", self.stop)
         root.protocol("WM_DELETE_WINDOW", self.close)
         root.bind("<Unmap>", self.on_unmap)
         body = ttk.Frame(root, padding=24)
         body.pack(fill="both", expand=True)
         ttk.Label(body, text="NeuroEase", font=("Segoe UI", 22, "bold")).pack(anchor="w")
-        ttk.Label(body, text="Application launcher").pack(anchor="w", pady=(0, 14))
+        ttk.Label(body, text="Offline eye, gesture and voice controls").pack(anchor="w", pady=(0, 14))
         ttk.Label(body, textvariable=self.status, wraplength=440).pack(anchor="w", pady=(0, 14))
         controls = ttk.Frame(body)
         controls.pack(fill="x", pady=(0, 12))
-        ttk.Button(controls, text="Enable controls", command=self.arm).pack(side="left")
+        ttk.Button(controls, text="Enable controls", command=lambda: self.arm(allow_emergency_reset=True)).pack(side="left")
         ttk.Button(controls, text="Stop (Esc)", command=self.stop).pack(side="left", padx=8)
         for command in COMMANDS:
             button = ttk.Button(body, text=command, command=lambda key=command: self.execute(key))
@@ -70,26 +70,45 @@ class Desktop:
                     textvariable=self.dwell).pack(side="left", padx=8)
         ttk.Button(settings, text="Save", command=self.save).pack(side="left")
 
-        self.vision = VisionPanel(body, self)
-        self.voice = VoicePanel(body, self)
+        tabs=ttk.Notebook(body)
+        tabs.pack(fill="both",expand=True,pady=(8,0))
+        vision_tab=ttk.Frame(tabs,padding=6)
+        voice_tab=ttk.Frame(tabs,padding=6)
+        tabs.add(vision_tab,text="Vision & gestures")
+        tabs.add(voice_tab,text="Voice & read aloud")
+        self.vision = VisionPanel(vision_tab, self)
+        self.voice = VoicePanel(voice_tab, self)
+        # Poll callback runs after both panels are constructed.
+        self.status.set(startup_message or "Paused • start camera or voice, then enable controls")
 
-    def arm(self):
+    def arm(self, allow_emergency_reset=False):
         try:
             self.active_dwell = self.validated_settings().dwell_ms
         except ValueError:
             self.status.set("Enter a dwell duration from 600 to 3000 ms.")
             return
-        if self.vision.mode.get() in ("Eye", "Combined") and self.vision.mapping is None:
+        if self.vision.mode.get() == "Eye" and self.vision.mapping is None:
             self.status.set("Calibrate your gaze before enabling eye controls.")
             return
-        self.emergency_latched = False
-        self.gate.arm()
-        self.status.set("Controls enabled. Hover over a command or activate its button.")
+        if self.vision.pointer and self.vision.pointer.emergency_pressed():
+            self.status.set("Release emergency stop keys before enabling controls.")
+            return
+        if not self.decisions.arm(allow_emergency_reset):
+            self.status.set("Emergency stop is locked. Enable controls manually.")
+            return
+        self.status.set(f"Controls enabled | {self.vision.mode.get()} | Ctrl+Alt+Esc stops all actions")
+
+    def keyboard(self):
+        try:
+            launch_windows("osk.exe")
+            self.status.set("Keyboard requested. Select a text field, then point at the keys.")
+        except OSError as error:
+            self.status.set(f"Keyboard could not open: {error}. Try Windows + Ctrl + O.")
 
     def emergency_stop(self):
-        self.emergency_latched = True
+        if self.vision.pointer:
+            self.decisions.emergency_stop(self.vision.pointer)
         self.stop()
-        self.status.set("Emergency stop. Click Enable controls to unlock.")
 
     def stop(self, event=None):
         self.gate.stop()
@@ -147,6 +166,7 @@ class Desktop:
     def save(self):
         try:
             save_settings(self.settings_path, self.validated_settings())
+            self.active_dwell=self.validated_settings().dwell_ms
             self.status.set("Dwell settings saved.")
         except ValueError:
             self.status.set("Enter a dwell duration from 600 to 3000 ms.")
@@ -156,12 +176,6 @@ class Desktop:
 
 
 def main():
-    from argparse import ArgumentParser
-
-    parser = ArgumentParser(description="NeuroEase desktop controls")
-    parser.add_argument("--hands-free", action="store_true",
-                        help="Start the microphone on launch with desktop actions paused.")
-    options = parser.parse_args()
     directory = data_directory()
     startup_message = ""
     try:
@@ -187,6 +201,4 @@ def main():
         desktop.status.set("Controls paused after an error. See the local log.")
 
     root.report_callback_exception = stop_on_callback_error
-    if options.hands_free:
-        root.after_idle(desktop.voice.start)
     root.mainloop()

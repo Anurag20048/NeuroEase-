@@ -1,0 +1,120 @@
+# Commands
+
+Say Hey Jarvis followed by a command. Open keyboard toggles the Windows keyboard.
+
+- arrow down
+- arrow left
+- arrow right
+- arrow up
+- backspace
+- battery status
+- cancel action
+- check battery
+- click
+- close tab
+- close window
+- confirm action
+- copy
+- cut
+- decrease volume
+- delete last word
+- double click
+- emergency stop
+- find text
+- go back
+- go forward
+- increase volume
+- lock computer
+- maximize window
+- minimize window
+- move cursor down
+- move cursor left
+- move cursor right
+- move cursor up
+- mute volume
+- new line
+- next tab
+- open browser
+- open calculator
+- open chrome
+- open desktop
+- open documents
+- open downloads
+- open edge
+- open excel
+- open file explorer
+- open keyboard
+- open new tab
+- open notepad
+- open powerpoint
+- open settings
+- open task manager
+- open visual studio code
+- open vs code
+- open word
+- paste
+- pause controls
+- press delete
+- press enter
+- press escape
+- press space
+- press tab
+- previous field
+- previous tab
+- read clipboard
+- read this
+- redo
+- refresh page
+- release dragging
+- resume controls
+- right click
+- save file
+- scroll down
+- scroll left
+- scroll right
+- scroll to bottom
+- scroll to top
+- scroll up
+- select all
+- show desktop
+- start controls
+- start dictation
+- start dragging
+- start menu
+- start study mode
+- stop dictation
+- stop reading
+- switch to automatic mode
+- switch to combined mode
+- switch to eye mode
+- switch to gesture mode
+- switch to touchpad mode
+- switch to voice mode
+- switch window
+- tell me the time
+- undo
+- what can you do
+- what is today's date
+- what time is it
+
+## Aliases
+
+- left click = click
+- click mouse = click
+- doubleclick = double click
+- right mouse click = right click
+- open note pad = open notepad
+- open file manager = open file explorer
+- open explorer = open file explorer
+- start typing = start dictation
+- type text = start dictation
+- stop typing = stop dictation
+- stop controls = pause controls
+- pause system = pause controls
+- resume system = resume controls
+- stop now = emergency stop
+- copy text = copy
+- paste text = paste
+- save document = save file
+- read aloud = read this
+- stop speaking = stop reading

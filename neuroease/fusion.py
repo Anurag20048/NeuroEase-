@@ -34,3 +34,15 @@ def infer_visual(luminance, processing_ms, movement):
         gesture_threshold=.24 + .06 * quality,
         reliability=quality,
     )
+
+
+def infer_action_quality(confidence, quality):
+    """Sugeno fusion: confidence and measured environmental quality, not a probability."""
+    high=ramp(confidence,.55,.9)
+    usable=ramp(quality,.2,.75)
+    rules=((min(high,usable),.95),
+           (min(high,1-usable),.65),
+           (min(1-high,usable),.55),
+           (min(1-high,1-usable),.20))
+    total=sum(w for w,_ in rules)
+    return sum(w*v for w,v in rules)/total if total else 0.

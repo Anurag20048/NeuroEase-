@@ -12,6 +12,8 @@ from neuroease.decision import VisualPointer
 from neuroease.interaction import GazeMapping, VisionControl, calibration_targets
 from neuroease.platform_io import WindowsPointer, microphones
 from neuroease.vision import VisionConfig, VisionWorker
+from neuroease.gestures import classify
+from neuroease.watchdog import Watchdog
 
 LOG = logging.getLogger(__name__)
 
@@ -32,6 +34,9 @@ class VisionPanel:
             self.pointer = None
         self.visual_pointer = VisualPointer(self.pointer, desktop.decisions) if self.pointer else None
         self.control = VisionControl(self.visual_pointer, desktop.gate) if self.visual_pointer else None
+        self.watchdog=Watchdog(self.pointer,desktop.decisions) if self.pointer else None
+        if self.watchdog:
+            self.watchdog.start()
         frame = ttk.LabelFrame(parent, text="Camera and system pointer", padding=10)
         frame.pack(fill="x", pady=(14, 0))
         self.mode = tk.StringVar(value="Preview")
@@ -46,14 +51,27 @@ class VisionPanel:
         ttk.Button(controls, text="Stop camera", command=self.stop_camera).pack(side="left")
         modes = ttk.Frame(frame)
         modes.pack(fill="x", pady=4)
-        combo = ttk.Combobox(modes, values=("Preview", "Eye", "Hand", "Combined"), textvariable=self.mode,
+        combo = ttk.Combobox(modes, values=("Preview", "Eye", "Hand", "Touchpad", "Combined", "Auto"), textvariable=self.mode,
                              width=9, state="readonly")
         combo.pack(side="left")
         combo.bind("<<ComboboxSelected>>", lambda event: self.desktop.stop())
         for count in (5, 9):
             ttk.Button(modes, text=f"Calibrate ({count})",
                        command=lambda points=count: self.start_calibration(points)).pack(side="left", padx=4)
-        ttk.Label(frame, textvariable=self.status, wraplength=440).pack(anchor="w")
+        tune=ttk.Frame(frame)
+        tune.pack(fill="x",pady=3)
+        self.sensitivity=tk.DoubleVar(value=1.)
+        self.gain=tk.DoubleVar(value=1.0)
+        self.dwell_enabled=tk.BooleanVar(value=True)
+        speed=ttk.Frame(frame)
+        speed.pack(fill="x")
+        ttk.Label(speed,text="Touchpad speed").pack(side="left")
+        ttk.Scale(speed,from_=.4,to=2.4,variable=self.gain).pack(side="left",fill="x",expand=True)
+        ttk.Button(speed,text="Windows keyboard",command=desktop.keyboard).pack(side="right")
+        ttk.Label(tune,text="Pinch sensitivity").pack(side="left")
+        ttk.Scale(tune,from_=.7,to=1.4,variable=self.sensitivity).pack(side="left",fill="x",expand=True,padx=4)
+        ttk.Checkbutton(tune,text="Dwell click",variable=self.dwell_enabled).pack(side="left")
+        ttk.Label(frame, textvariable=self.status, wraplength=480).pack(anchor="w")
         ttk.Label(frame, text="Global stop: Ctrl+Alt+Esc on Windows").pack(anchor="w")
         self.preview = ttk.Label(frame)
         self.preview.pack(anchor="w")
@@ -97,6 +115,8 @@ class VisionPanel:
 
     def close(self):
         self.root.after_cancel(self.poll_id)
+        if self.watchdog:
+            self.watchdog.close()
         self.stop_camera()
         if self.worker:
             self.worker.stop(timeout=1)
@@ -119,8 +139,12 @@ class VisionPanel:
 
     def poll(self):
         self.poll_id = self.root.after(25, self.poll)
-        if self.pointer and self.pointer.emergency_pressed():
-            self.desktop.emergency_stop()
+        if self.watchdog:
+            self.watchdog.heartbeat()
+            if self.watchdog.triggered.is_set():
+                self.watchdog.triggered.clear()
+                self.desktop.stop()
+                self.desktop.status.set("Emergency stop / UI timeout. Use Enable controls manually to unlock.")
         self.desktop.voice.poll()
         try:
             self.audio_status.set(self.devices.get_nowait())
@@ -129,6 +153,7 @@ class VisionPanel:
             pass
         if self.control and self.last_frame and time.monotonic() - self.last_frame.at > .5:
             self.control.reset()
+            self.control.latched="lost"
         if not self.worker or self.worker.stop_requested.is_set():
             return
         try:
@@ -147,17 +172,24 @@ class VisionPanel:
                         f"Iris {'detected' if frame.gaze else 'unavailable'} | "
                         f"Hand {'detected' if frame.hand else 'unavailable'}"
                         + (" | Low light" if frame.luminance < 32 else ""))
-        if self.mode.get() == "Hand":
-            hint = "Point with your index finger." if self.desktop.gate.armed else "Click Enable controls."
-            self.status.set(f"{self.status.get()} | {hint}")
+        diagnostic=classify(frame.hand, .40*self.sensitivity.get())
+        self.status.set(self.status.get()+" | Pose: "+(diagnostic.name or "unknown")+" ("+diagnostic.detail+")")
         if self.calibration:
             self.calibration_frame(frame)
-        elif self.control and self.mode.get() in ("Eye", "Hand", "Combined") and self.desktop.gate.armed:
+        elif self.control and self.mode.get() in ("Eye", "Hand", "Touchpad", "Combined", "Auto") and self.desktop.gate.armed:
+            self.control.gain=self.gain.get()
+            self.control.pinch_scale=self.sensitivity.get()
+            self.control.dwell_enabled=self.dwell_enabled.get()
             self.visual_pointer.observed_at = frame.at
+            prior=self.desktop.decisions.history[-1] if self.desktop.decisions.history else None
             self.control.consume(frame, self.mode.get(), self.mapping, self.pointer.display(),
                                  self.desktop.active_dwell)
+            self.status.set(self.status.get()+" | "+self.control.message)
             if self.control.tuning:
                 self.status.set(self.status.get() + f" | Fuzzy quality {self.control.tuning.reliability:.2f}")
+            if self.desktop.decisions.history and self.desktop.decisions.history[-1] is not prior:
+                last=self.desktop.decisions.history[-1]
+                self.status.set(self.status.get()+f" | {last.action}: {last.outcome} ({last.reason})")
 
     @property
     def calibration_path(self):
@@ -229,6 +261,9 @@ class VisionPanel:
                     rms, maximum = candidate.validation_error(
                         state["features"], state["targets"], canvas.winfo_width(), canvas.winfo_height()
                     )
+                    diagonal=(canvas.winfo_width()**2+canvas.winfo_height()**2)**.5
+                    if rms>diagonal*.12 or maximum>diagonal*.22:
+                        raise ValueError(f"Validation failed ({rms:.0f}px RMS). Keep your head still and recalibrate.")
                     candidate.save(self.calibration_path, self.calibration_identity())
                     self.mapping = candidate
                     self.mode.set("Eye")
