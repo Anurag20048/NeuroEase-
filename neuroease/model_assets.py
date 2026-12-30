@@ -20,5 +20,8 @@ def model_directory():
 
 def verify_file(path, digest):
     with path.open("rb") as source:
-        if hashlib.file_digest(source, "sha256").hexdigest() != digest:
+        hasher=hashlib.sha256()
+        for block in iter(lambda:source.read(1024*1024),b""):
+            hasher.update(block)
+        if hasher.hexdigest() != digest:
             raise ValueError(f"Model checksum does not match: {path.name}")

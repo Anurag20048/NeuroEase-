@@ -1,0 +1,52 @@
+test_battery_and_time_feedback (test_assistant_actions.AssistantTests.test_battery_and_time_feedback) ... ok
+test_jarvis_requires_wake_and_confidence (test_assistant_actions.AssistantTests.test_jarvis_requires_wake_and_confidence) ... ok
+test_study_mode_uses_approved_targets (test_assistant_actions.AssistantTests.test_study_mode_uses_approved_targets) ... ok
+test_cooldown_applies_across_commands (test_core.ControlTests.test_cooldown_applies_across_commands) ... ok
+test_drops_invalid_and_stale_events (test_core.ControlTests.test_drops_invalid_and_stale_events) ... ok
+test_rearm_rejects_pending_event (test_core.ControlTests.test_rearm_rejects_pending_event) ... ok
+test_starts_paused_and_stops (test_core.ControlTests.test_starts_paused_and_stops) ... ok
+test_corrupted_settings_are_reported (test_core.SettingsTests.test_corrupted_settings_are_reported) ... ok
+test_invalid_settings_are_rejected (test_core.SettingsTests.test_invalid_settings_are_rejected) ... ok
+test_roundtrip_and_replacement (test_core.SettingsTests.test_roundtrip_and_replacement) ... ok
+test_independent_error_in_pixel_coordinates (test_decision.CalibrationValidationTests.test_independent_error_in_pixel_coordinates) ... ok
+test_clicks_are_debounced_across_modalities (test_decision.DecisionTests.test_clicks_are_debounced_across_modalities) ... ok
+test_pause_staleness_and_voice_confidence_block_actions (test_decision.DecisionTests.test_pause_staleness_and_voice_confidence_block_actions) ... ok
+test_pointer_release_works_after_pause (test_decision.DecisionTests.test_pointer_release_works_after_pause) ... ok
+test_voice_preempts_visual_input_then_expires (test_decision.DecisionTests.test_voice_preempts_visual_input_then_expires) ... ok
+test_disabled_dwell (test_desktop.DesktopTests.test_disabled_dwell) ... ok
+test_hand_dwell_once (test_desktop.DesktopTests.test_hand_dwell_once) ... ok
+test_keyboard (test_desktop.DesktopTests.test_keyboard) ... ok
+test_loss_cancels_timer (test_desktop.DesktopTests.test_loss_cancels_timer) ... ok
+test_no_dwell_after_pinch (test_desktop.DesktopTests.test_no_dwell_after_pinch) ... ok
+test_stationary_palm_and_relative_motion (test_desktop.DesktopTests.test_stationary_palm_and_relative_motion) ... ok
+test_measured_conditions_change_tuning_within_bounds (test_fusion.FusionTests.test_measured_conditions_change_tuning_within_bounds) ... ok
+test_auto_fallback_releases_drag (test_recognition.ActionTests.test_auto_fallback_releases_drag) ... ok
+test_emergency_watchdog_latch_and_manual_unlock (test_recognition.ActionTests.test_emergency_watchdog_latch_and_manual_unlock) ... ok
+test_real_classifier_point_and_click_even_low_handedness (test_recognition.ActionTests.test_real_classifier_point_and_click_even_low_handedness) ... ok
+test_right_click_once (test_recognition.ActionTests.test_right_click_once) ... ok
+test_tracking_gap_does_not_execute_elapsed_hold (test_recognition.ActionTests.test_tracking_gap_does_not_execute_elapsed_hold) ... ok
+test_confirmation_is_target_bound_and_single_use (test_recognition.ConfirmationTests.test_confirmation_is_target_bound_and_single_use) ... ok
+test_invalid_landmarks (test_recognition.GeometryTests.test_invalid_landmarks) ... ok
+test_pinch_scroll_open_fist (test_recognition.GeometryTests.test_pinch_scroll_open_fist) ... ok
+test_point_rotated_scaled_mirrored (test_recognition.GeometryTests.test_point_rotated_scaled_mirrored) ... ok
+test_alias_and_one_shot (test_recognition.SpeechTests.test_alias_and_one_shot) ... ok
+test_unknown_grammar_and_dictation (test_recognition.SpeechTests.test_unknown_grammar_and_dictation) ... ok
+test_wake_confidence_is_separate (test_recognition.SpeechTests.test_wake_confidence_is_separate) ... ok
+test_shared_worker_runs_both_native_video_tasks (test_vision.RealVisionTests.test_shared_worker_runs_both_native_video_tasks) ... skipped 'Set NEUROEASE_TEST_IMAGES to run real model inference.'
+test_calibration_fit_and_identity (test_vision.TrackingTests.test_calibration_fit_and_identity) ... ok
+test_dark_frame_and_stale_frame_release_drag (test_vision.TrackingTests.test_dark_frame_and_stale_frame_release_drag) ... ok
+test_degenerate_calibration_is_rejected (test_vision.TrackingTests.test_degenerate_calibration_is_rejected) ... ok
+test_dwell_click_once_and_stop (test_vision.TrackingTests.test_dwell_click_once_and_stop) ... ok
+test_held_right_pinch_fires_once (test_vision.TrackingTests.test_held_right_pinch_fires_once) ... ok
+test_tracking_loss_releases_drag (test_vision.TrackingTests.test_tracking_loss_releases_drag) ... ok
+test_worker_queue_retains_only_latest (test_vision.TrackingTests.test_worker_queue_retains_only_latest) ... ok
+test_native_vosk_recognizes_recorded_speech (test_voice.RealSpeechTests.test_native_vosk_recognizes_recorded_speech) ... skipped 'Set NEUROEASE_TEST_IMAGES to run real model inference.'
+test_command_needs_wake (test_voice.VoiceTests.test_command_needs_wake) ... ok
+test_dictation_does_not_execute_plain_command_words (test_voice.VoiceTests.test_dictation_does_not_execute_plain_command_words) ... ok
+test_expired_and_low_confidence_commands_are_rejected (test_voice.VoiceTests.test_expired_and_low_confidence_commands_are_rejected) ... ok
+test_uses_real_word_confidences (test_voice.VoiceTests.test_uses_real_word_confidences) ... ok
+
+----------------------------------------------------------------------
+Ran 47 tests in 0.094s
+
+OK (skipped=2)

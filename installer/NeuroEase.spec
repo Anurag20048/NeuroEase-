@@ -14,7 +14,7 @@ datas = [
 ]
 binaries = []
 hidden = []
-for package in ("mediapipe", "vosk", "_sounddevice_data"):
+for package in ("mediapipe", "vosk", "_sounddevice_data", "comtypes"):
     data, native, imports = collect_all(package)
     datas.extend(data)
     binaries.extend(native)

@@ -2,7 +2,7 @@
 name = "neuroease"
 version = "1.0.0.dev0"
 description = "Offline multimodal desktop accessibility controls"
-requires-python = ">=3.11"
+requires-python = ">=3.10,<3.13"
 dynamic = ["dependencies"]
 
 [build-system]

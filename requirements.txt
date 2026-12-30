@@ -4,3 +4,5 @@ numpy==1.26.4
 sounddevice==0.5.2
 Pillow==11.3.0
 vosk==0.3.45
+
+comtypes==1.4.12; sys_platform == "win32"

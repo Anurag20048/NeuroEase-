@@ -32,11 +32,16 @@ def main():
             filename = f"{name}.task"
             target = temporary / filename
             url = f"https://storage.googleapis.com/mediapipe-models/{name}/{name}/float16/1/{filename}"
-            download(url, target, digest)
-            target.replace(destination / filename)
+            try:
+                verify_file(destination / filename,digest)
+            except (OSError,ValueError):
+                download(url, target, digest)
+                target.replace(destination / filename)
             print(destination / filename)
         if args.speech:
             installed = destination / SPEECH_MODEL
+            if installed.exists() and not (installed/"am"/"final.mdl").is_file():
+                raise ValueError(f"Speech model incomplete: rename {installed} and run this script again.")
             if not installed.exists():
                 archive = temporary / f"{SPEECH_MODEL}.zip"
                 download(f"https://alphacephei.com/vosk/models/{archive.name}", archive, SPEECH_DIGEST)

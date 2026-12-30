@@ -27,9 +27,9 @@ class VoiceTests(TestCase):
     def test_expired_and_low_confidence_commands_are_rejected(self):
         router = VoiceRouter()
         router.route(Utterance(2, "hey neuro ease", .99))
-        self.assertIsNone(router.route(Utterance(8, "click", .99)))
-        self.assertIsNone(router.route(Utterance(9, "hey neuro ease click", .32)))
-        self.assertIsNone(router.route(Utterance(10, "hey neuro ease open powershell", .99)))
+        self.assertIsNone(router.route(Utterance(11, "click", .99)))
+        self.assertIsNone(router.route(Utterance(12, "hey neuro ease click", .32)))
+        self.assertIsNone(router.route(Utterance(13, "hey neuro ease open powershell", .99)))
 
     def test_uses_real_word_confidences(self):
         utterance = Utterance.decode(4, '{"text":"test phrase","result":[{"conf":0.9},{"conf":0.7}]}')
